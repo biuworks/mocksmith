@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mocksmith</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <aside class="sidepanel" data-od-id="side-panel">
+
+    <!-- 顶栏:全局 Mock 开关 + 环境 + 主题 -->
+    <header class="sp-top">
+      <button class="mock-switch on" data-od-id="global-mock-switch" id="globalSwitch">
+        <span class="led"></span>
+        <span class="label" id="globalLabel">Mock 运行中<div class="sub" id="globalSub">加载中…</div></span>
+      </button>
+      <button class="sp-chip" id="envBtn" data-od-id="env-selector">
+        <span>环境</span><b id="envLabel">dev</b><span class="caret">▾</span>
+      </button>
+      <button class="icon-btn" id="themeToggle" title="切换浅色主题">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" width="15" height="15"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.4M8 13.1v1.4M14.5 8h-1.4M2.9 8H1.5M12.6 3.4l-1 1M4.4 11.6l-1 1M12.6 12.6l-1-1M4.4 4.4l-1-1"/></svg>
+      </button>
+      <div class="menu" id="envMenu">
+        <button data-env="dev" class="cur">dev <span class="mk">0 条</span></button>
+        <button data-env="staging">staging <span class="mk">0 条</span></button>
+        <button data-env="feature-x">feature-x <span class="mk">0 条</span></button>
+        <button data-env="prod">prod <span class="mk">0 条</span></button>
+      </div>
+    </header>
+
+    <!-- 主导航 -->
+    <nav class="sp-nav" data-od-id="main-nav">
+      <button class="sp-tab active" data-view="rules">规则 <span class="cnt" id="cntRules">0</span></button>
+      <button class="sp-tab" data-view="capture">捕获 <span class="cnt" id="cntCapture"></span></button>
+    </nav>
+
+    <div class="sp-content" data-od-id="panel-content">
+
+      <!-- ============ 规则视图 ============ -->
+      <section class="view active" data-view="rules">
+        <div class="view-pad">
+          <div class="toolbar">
+            <label class="search">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="13" height="13"><circle cx="7" cy="7" r="4.5"/><path d="m11 11 3 3"/></svg>
+              <input id="ruleSearch" placeholder="搜索 URL / 规则名" />
+              <kbd>/</kbd>
+            </label>
+            <button class="btn primary" data-action="new-rule" data-od-id="new-rule-btn">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M8 3v10M3 8h10"/></svg>新建
+            </button>
+            <button class="btn" data-action="new-group" title="新建分组">+ 分组</button>
+          </div>
+          <div id="ruleList"><!-- 由 sidepanel.js 渲染分组+规则 --></div>
+        </div>
+      </section>
+
+      <!-- ============ 捕获视图 ============ -->
+      <section class="view" data-view="capture">
+        <div class="view-pad">
+          <div class="cap-controls">
+            <button class="rec-btn on" id="recBtn"><span class="rec-dot"></span>录制中</button>
+            <label class="search" style="flex:1">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="13" height="13"><circle cx="7" cy="7" r="4.5"/><path d="m11 11 3 3"/></svg>
+              <input id="capSearch" placeholder="筛选路径" />
+            </label>
+            <button class="btn ghost sm" data-action="clear-log">清空</button>
+          </div>
+          <div class="cap-controls">
+            <div class="cap-pills" id="capMethodPills"></div>
+            <div class="cap-limit">
+              <span>数量</span>
+              <div class="seg" id="capLimitSeg">
+                <button data-v="100">100</button><button data-v="200" class="on">200</button><button data-v="500">500</button>
+              </div>
+            </div>
+          </div>
+          <div id="captureList"><!-- 由 webRequest 实时日志渲染 --></div>
+        </div>
+      </section>
+
+      <!-- ============ 内联编辑器(覆盖层)============ -->
+      <div class="editor" data-od-id="rule-editor">
+        <div class="ed-head">
+          <button class="back" id="edBack" title="返回">‹</button>
+          <div class="ed-title" id="edTitle">新建规则<small>规则不保存不会生效</small></div>
+        </div>
+        <div class="ed-body">
+
+          <div class="field">
+            <div class="field-label" data-field-toggle><span class="num">1</span>匹配<span class="fld-chev">▾</span></div>
+            <div class="field-body">
+              <div class="form-row">
+                <label class="form-label">方法</label>
+                <div class="select"><button id="methodBtn">GET <span class="caret">▾</span></button></div>
+              </div>
+              <div class="form-row">
+                <label class="form-label">匹配模式</label>
+                <div class="select"><button id="matchTypeBtn">wildcard <span class="caret">▾</span></button></div>
+              </div>
+              <div class="form-row">
+                <label class="form-label">URL</label>
+                <input class="input mono" id="urlInput" value="" placeholder="/api/users/*" />
+              </div>
+              <a class="test-link" id="testMatch">▾ 测试匹配</a>
+              <div class="match-result" id="matchResult">输入 URL 与测试地址后点「测试匹配」</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label" data-field-toggle><span class="num">2</span>参数替换 <button class="btn ghost sm" data-action="add-param" style="padding:3px 8px">+ 添加</button><span class="fld-chev">▾</span></div>
+            <div class="field-body">
+              <div id="paramList"></div>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:0">
+            <div class="field-label" data-field-toggle><span class="num">3</span>响应<span class="fld-chev">▾</span></div>
+            <div class="field-body">
+              <div class="toggle-row">
+                <div><div class="t-label">返回 Mock 响应</div><div class="t-sub">关闭则仅做参数替换、透传真实响应</div></div>
+                <span class="switch on" id="mockSwitch"></span>
+              </div>
+              <div class="form-grid">
+                <div class="form-cell">
+                  <label class="form-label">状态码</label>
+                  <div class="select"><button id="statusBtn">200 <span class="caret">▾</span></button></div>
+                </div>
+                <div class="form-cell delay-cell">
+                  <label class="form-label">延迟</label>
+                  <input class="input mono" id="delayInput" value="0" />
+                  <span class="form-unit">ms</span>
+                </div>
+              </div>
+              <div class="editor-code">
+                <textarea id="bodyEditor" spellcheck="false">{
+  "code": 0,
+  "message": "ok",
+  "data": []
+}</textarea>
+              </div>
+              <div class="templates">
+                <span class="tpl-label">模板</span>
+                <button class="tpl" data-tpl="ok">成功</button>
+                <button class="tpl" data-tpl="page">分页</button>
+                <button class="tpl" data-tpl="401">未授权</button>
+                <button class="tpl" data-tpl="500">服务错误</button>
+                <button class="tpl real" data-tpl="real" disabled>真实数据</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="ed-foot">
+          <button class="btn ghost" id="edCancel">取消</button>
+          <button class="btn primary" id="edSave">保存规则</button>
+        </div>
+      </div>
+
+      <div class="toast-wrap"><div class="toast" id="toast"></div></div>
+    </div>
+  </aside>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
